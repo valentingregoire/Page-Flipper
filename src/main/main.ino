@@ -2,12 +2,12 @@
 #define PIN_BTN_NEXT D9
 #define PIN_BTN_PREV D10
 
-const unsigned long debounceDelay = 100;
-
 int btnNext = LOW;
 int btnPrev = LOW;
+int lastBtnNext = HIGH;
+int lastBtnPrev = HIGH;
 
-BleKeyboard keyboard("Page Flipper", "Valentin Grégoire", 100);
+BleKeyboard keyboard("Page_Flipper", "Valeir", 100);
 
 void setup() {
   Serial.begin(115200);
@@ -19,16 +19,15 @@ void setup() {
 void loop() {
   if (keyboard.isConnected()) {
     btnNext = digitalRead(PIN_BTN_NEXT);
-    if (btnNext == LOW) {
-      Serial.println("l");
-      keyboard.print('l');
-      delay(debounceDelay);
-    }
     btnPrev = digitalRead(PIN_BTN_PREV);
-    if (btnPrev == LOW) {
-      Serial.println("h");
-      keyboard.print('h');
-      delay(debounceDelay);
+    if (lastBtnNext == HIGH && btnNext == LOW) {
+      keyboard.print('l');
     }
+    if (lastBtnPrev == HIGH && btnPrev == LOW) {
+      keyboard.print('h');
+    }
+    lastBtnNext = btnNext;
+    lastBtnPrev = btnPrev;
+    delay(100);
   }
 }
